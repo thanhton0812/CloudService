@@ -121,7 +121,11 @@ export default function Home() {
                   <span className="text-3xl font-black text-white">{svc.price}</span>
                   <span className="text-xs text-gray-400">/ {svc.unit}</span>
                 </div>
+<<<<<<< HEAD
                 <a href="#" className="w-full h-12 rounded-xl bg-white/5 hover:bg-white/10 text-white font-semibold text-xs flex items-center justify-center border border-white/5 transition-all duration-300 group-hover:bg-blue-500 group-hover:text-white group-hover:border-transparent">
+=======
+                <a href="/order" className="w-full h-12 rounded-xl bg-white/5 hover:bg-white/10 text-white font-semibold text-xs flex items-center justify-center border border-white/5 transition-all duration-300 group-hover:bg-blue-500 group-hover:text-white group-hover:border-transparent">
+>>>>>>> 24a69b8 (Complete Member 4)
                   Đăng Ký Dịch Vụ
                 </a>
               </div>

@@ -10,5 +10,6 @@ namespace CloudService.Application.Interfaces
         Task<AuthResponse?> RefreshTokenAsync(string refreshToken, Action<string> setRefreshTokenCookie);
         Task<bool> LogoutAsync(string refreshToken);
         Task<bool> RegisterUserAsync(RegisterRequest request);
+        Task<object> GetUsersAsync();
     }
 }

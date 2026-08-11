@@ -28,7 +28,24 @@ namespace CloudService.WebApi.Controllers
             }
             return Ok(response);
         }
+[HttpPost("register")]
+public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+{
+    var result = await _authService.RegisterUserAsync(request);
 
+    if (!result)
+    {
+        return BadRequest(new
+        {
+            message = "Username hoặc Email đã tồn tại."
+        });
+    }
+
+    return Ok(new
+    {
+        message = "Đăng ký tài khoản thành công."
+    });
+}
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken()
         {

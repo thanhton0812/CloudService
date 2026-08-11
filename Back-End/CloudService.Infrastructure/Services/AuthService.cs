@@ -1,11 +1,12 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
+
 using Microsoft.EntityFrameworkCore;
 using CloudService.Application.DTOs.Auth;
 using CloudService.Application.Interfaces;
 using CloudService.Domain.Entities;
 using CloudService.Infrastructure.Data;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace CloudService.Infrastructure.Services
 {
@@ -14,30 +15,42 @@ namespace CloudService.Infrastructure.Services
         private readonly ApplicationDbContext _context;
         private readonly IJwtTokenGenerator _tokenGenerator;
 
-        public AuthService(ApplicationDbContext context, IJwtTokenGenerator tokenGenerator)
+        public AuthService(
+            ApplicationDbContext context,
+            IJwtTokenGenerator tokenGenerator)
         {
             _context = context;
             _tokenGenerator = tokenGenerator;
         }
 
-        public async Task<AuthResponse?> LoginAsync(LoginRequest request, Action<string> setRefreshTokenCookie)
+        public async Task<AuthResponse?> LoginAsync(
+            LoginRequest request,
+            Action<string> setRefreshTokenCookie)
         {
             var user = await _context.AppUsers
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.Username == request.Username);
 
-            if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+            if (user == null ||
+                !BCrypt.Net.BCrypt.Verify(
+                    request.Password,
+                    user.PasswordHash))
             {
                 return null;
             }
 
-            var accessToken = _tokenGenerator.GenerateAccessToken(user);
-            var refreshToken = _tokenGenerator.GenerateRefreshToken();
+            var accessToken =
+                _tokenGenerator.GenerateAccessToken(user);
+
+            var refreshToken =
+                _tokenGenerator.GenerateRefreshToken();
 
             user.RefreshToken = refreshToken;
-            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
-            
+            user.RefreshTokenExpiryTime =
+                DateTime.UtcNow.AddDays(7);
+
             await _context.SaveChangesAsync();
+
             setRefreshTokenCookie(refreshToken);
 
             return new AuthResponse
@@ -50,24 +63,33 @@ namespace CloudService.Infrastructure.Services
             };
         }
 
-        public async Task<AuthResponse?> RefreshTokenAsync(string refreshToken, Action<string> setRefreshTokenCookie)
+        public async Task<AuthResponse?> RefreshTokenAsync(
+            string refreshToken,
+            Action<string> setRefreshTokenCookie)
         {
             var user = await _context.AppUsers
                 .Include(u => u.Role)
-                .FirstOrDefaultAsync(u => u.RefreshToken == refreshToken);
+                .FirstOrDefaultAsync(
+                    u => u.RefreshToken == refreshToken);
 
-            if (user == null || user.RefreshTokenExpiryTime <= DateTime.UtcNow)
+            if (user == null ||
+                user.RefreshTokenExpiryTime <= DateTime.UtcNow)
             {
                 return null;
             }
 
-            var newAccessToken = _tokenGenerator.GenerateAccessToken(user);
-            var newRefreshToken = _tokenGenerator.GenerateRefreshToken();
+            var newAccessToken =
+                _tokenGenerator.GenerateAccessToken(user);
+
+            var newRefreshToken =
+                _tokenGenerator.GenerateRefreshToken();
 
             user.RefreshToken = newRefreshToken;
-            user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(7);
+            user.RefreshTokenExpiryTime =
+                DateTime.UtcNow.AddDays(7);
 
             await _context.SaveChangesAsync();
+
             setRefreshTokenCookie(newRefreshToken);
 
             return new AuthResponse
@@ -82,21 +104,35 @@ namespace CloudService.Infrastructure.Services
 
         public async Task<bool> LogoutAsync(string refreshToken)
         {
-            var user = await _context.AppUsers.FirstOrDefaultAsync(u => u.RefreshToken == refreshToken);
-            if (user == null) return false;
+            var user = await _context.AppUsers
+                .FirstOrDefaultAsync(
+                    u => u.RefreshToken == refreshToken);
+
+            if (user == null)
+                return false;
 
             user.RefreshToken = null;
             user.RefreshTokenExpiryTime = null;
+
             await _context.SaveChangesAsync();
+
             return true;
         }
 
-        public async Task<bool> RegisterUserAsync(RegisterRequest request)
+        public async Task<bool> RegisterUserAsync(
+            RegisterRequest request)
         {
-            var exist = await _context.AppUsers.AnyAsync(u => u.Username == request.Username || u.Email == request.Email);
-            if (exist) return false;
+            var exist = await _context.AppUsers
+                .AnyAsync(u =>
+                    u.Username == request.Username ||
+                    u.Email == request.Email);
 
-            var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+            if (exist)
+                return false;
+
+            var passwordHash =
+                BCrypt.Net.BCrypt.HashPassword(
+                    request.Password);
 
             var newUser = new AppUser
             {
@@ -109,7 +145,24 @@ namespace CloudService.Infrastructure.Services
 
             await _context.AppUsers.AddAsync(newUser);
             await _context.SaveChangesAsync();
+
             return true;
         }
+
+           public async Task<object> GetUsersAsync()
+    {
+        return await _context.AppUsers
+            .AsNoTracking()
+            .Select(u => new
+            {
+                u.Id,
+                u.Username,
+                u.FullName,
+                u.Email,
+                u.IsActive,
+                u.RoleId
+            })
+            .ToListAsync();
     }
+}
 }

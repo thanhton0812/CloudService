@@ -1,0 +1,16 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import { apiFetch, getAccessToken, refreshAccessToken } from "@/utils/api";
+import { useRouter } from "next/navigation";
+
+type Affiliate = { id: number; fullName: string; email: string; phone: string; websiteUrl?: string; motivation?: string; status: number };
+const names = ["Mới", "Đang xử lý", "Đã duyệt", "Từ chối"];
+export default function AffiliatesAdmin() {
+  const [items, setItems] = useState<Affiliate[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const router = useRouter();
+  const load = async () => { let res = await apiFetch("/api/affiliates"); if (res.status === 401 && !getAccessToken() && await refreshAccessToken()) res = await apiFetch("/api/affiliates"); if (res.status === 401) { router.push("/admin/login"); return; } const data = await res.json(); if (!res.ok) { setError(data.message || "Không tải được dữ liệu."); return; } setItems(data.items ?? data); setLoading(false); };
+  useEffect(() => { load().catch(() => setError("Không thể kết nối Backend.")); }, []);
+  const changeStatus = async (id: number, status: number) => { const res = await apiFetch(`/api/affiliates/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); if (res.ok) load(); else { const d = await res.json(); setError(d.message || "Cập nhật thất bại."); } };
+  if (loading) return <Shell><p className="text-gray-400">Đang tải...</p></Shell>;
+  return <Shell><h1 className="text-2xl font-bold mb-6">Quản lý Affiliate</h1>{error && <div className="mb-4 text-red-400 text-sm">{error}</div>}<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-gray-400 border-b border-white/10"><th className="p-3">ID</th><th className="p-3">Họ tên</th><th className="p-3">Liên hệ</th><th className="p-3">Website</th><th className="p-3">Trạng thái</th><th className="p-3">Thao tác</th></tr></thead><tbody>{items.map(a => <tr key={a.id} className="border-b border-white/5"><td className="p-3">#{a.id}</td><td className="p-3 font-semibold">{a.fullName}</td><td className="p-3 text-xs">{a.email}<br />{a.phone}</td><td className="p-3 text-xs">{a.websiteUrl || "-"}</td><td className="p-3">{names[a.status] ?? "Không rõ"}</td><td className="p-3"><select value={a.status} onChange={e => changeStatus(a.id, Number(e.target.value))} className="bg-gray-900 border border-white/10 rounded-lg px-2 py-2"><option value={0}>Mới</option><option value={1}>Đang xử lý</option><option value={2}>Đã duyệt</option><option value={3}>Từ chối</option></select></td></tr>)}</tbody></table>{items.length === 0 && <p className="text-center text-gray-500 py-10">Chưa có hồ sơ Affiliate.</p>}</div></Shell>;
+}
+function Shell({ children }: { children: React.ReactNode }) { return <main className="min-h-screen bg-[#030712] text-white p-8"><div className="max-w-7xl mx-auto glassmorphism rounded-2xl p-8 border border-white/5"><div className="flex gap-4 mb-8 border-b border-white/5 pb-4"><a href="/admin/dashboard" className="text-sm text-gray-400 hover:text-white">Dashboard</a><a href="/admin/orders" className="text-sm text-gray-400 hover:text-white">Đơn hàng</a><a href="/admin/affiliates" className="text-sm text-blue-400">Affiliate</a></div>{children}</div></main>; }

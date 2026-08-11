@@ -1,0 +1,22 @@
+# Node / Next.js
+front-end/node_modules/
+front-end/.next/
+front-end/out/
+
+# .NET
+**/bin/
+**/obj/
+
+# Environment files
+**/.env
+**/.env.local
+**/.env.*.local
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

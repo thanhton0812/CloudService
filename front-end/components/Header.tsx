@@ -33,10 +33,17 @@ export default function Header() {
 
         {/* Buttons */}
         <div className="hidden md:flex items-center gap-4">
+<<<<<<< HEAD
           <a href="#" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">
             Đăng Nhập
           </a>
           <a href="#" className="px-5 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-sm font-semibold text-white flex items-center justify-center shadow-lg shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5">
+=======
+          <a href="/affiliate" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">
+            Đối tác Affiliate
+          </a>
+          <a href="/order" className="px-5 h-10 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-sm font-semibold text-white flex items-center justify-center shadow-lg shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5">
+>>>>>>> 24a69b8 (Complete Member 4)
             Bắt Đầu Ngay
           </a>
         </div>
@@ -66,8 +73,13 @@ export default function Header() {
           <a href="#features" className="text-sm font-medium text-gray-300 hover:text-white" onClick={() => setIsOpen(false)}>Tính Năng</a>
           <a href="#services" className="text-sm font-medium text-gray-300 hover:text-white" onClick={() => setIsOpen(false)}>Bảng Giá</a>
           <hr className="border-white/5 my-2" />
+<<<<<<< HEAD
           <a href="#" className="text-sm font-medium text-gray-300 hover:text-white text-center py-2">Đăng Nhập</a>
           <a href="#" className="w-full py-2.5 rounded-lg bg-blue-500 text-sm font-semibold text-white text-center block">Bắt Đầu Ngay</a>
+=======
+          <a href="/affiliate" className="text-sm font-medium text-gray-300 hover:text-white text-center py-2">Đối tác Affiliate</a>
+          <a href="/order" className="w-full py-2.5 rounded-lg bg-blue-500 text-sm font-semibold text-white text-center block">Bắt Đầu Ngay</a>
+>>>>>>> 24a69b8 (Complete Member 4)
         </div>
       )}
     </header>
