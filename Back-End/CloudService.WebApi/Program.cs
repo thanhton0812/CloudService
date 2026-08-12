@@ -9,84 +9,153 @@ using CloudService.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// =====================================================
+// DATABASE
+// =====================================================
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
         b => b.MigrationsAssembly("CloudService.Infrastructure")
-             .EnableRetryOnFailure()));
+              .EnableRetryOnFailure()
+    )
+);
+
+// =====================================================
+// DEPENDENCY INJECTION
+// =====================================================
 
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IOrderRequestService, OrderRequestService>();
-builder.Services.AddScoped<IAffiliateService, AffiliateService>();
 
-// Cấu hình JWT Authentication
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "SuperSecretDefaultKeyWithAtLeast32BytesLength!";
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
+// =====================================================
+// JWT AUTHENTICATION
+// =====================================================
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+             ?? "SuperSecretDefaultKeyWithAtLeast32BytesLength!";
+
+builder.Services
+    .AddAuthentication(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-    };
-});
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey)
+            ),
+
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+// =====================================================
+// CORS
+// =====================================================
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowNextJS", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "https://cloudservice-r3rm.onrender.com", "http://cloudservice-r3rm.onrender.com") // URL của Next.js và Render
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
+        policy
+            .WithOrigins(
+                "http://localhost:3000",
+                "https://cloudservice-r3rm.onrender.com",
+                "http://cloudservice-r3rm.onrender.com"
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
+// =====================================================
+// CONTROLLERS
+// =====================================================
+
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
+// =====================================================
+// OPENAPI + SCALAR
+// =====================================================
+
 builder.Services.AddOpenApi(options =>
 {
-    options.AddDocumentTransformer((document, context, cancellationToken) =>
-    {
-        document.Servers = new System.Collections.Generic.List<Microsoft.OpenApi.OpenApiServer>
+    options.AddDocumentTransformer(
+        (document, context, cancellationToken) =>
         {
-            new Microsoft.OpenApi.OpenApiServer { Url = "https://cloudservice-r3rm.onrender.com", Description = "Production Server" },
-            new Microsoft.OpenApi.OpenApiServer { Url = "http://localhost:5169", Description = "Local Server" }
-        };
-        return Task.CompletedTask;
-    });
+            document.Servers =
+                new List<Microsoft.OpenApi.OpenApiServer>
+                {
+                    new Microsoft.OpenApi.OpenApiServer
+                    {
+                        Url = "https://cloudservice-r3rm.onrender.com",
+                        Description = "Production Server"
+                    },
+                    new Microsoft.OpenApi.OpenApiServer
+                    {
+                        Url = "http://localhost:5169",
+                        Description = "Local Server"
+                    }
+                };
+
+            return Task.CompletedTask;
+        }
+    );
 });
+
+// =====================================================
+// BUILD APPLICATION
+// =====================================================
 
 var app = builder.Build();
 
-// Khởi chạy Migrations và Seed Dữ liệu tự động lúc khởi động
+// =====================================================
+// DATABASE SEED
+// =====================================================
+
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+
     try
     {
-        var context = services.GetRequiredService<ApplicationDbContext>();
+        var context =
+            services.GetRequiredService<ApplicationDbContext>();
+
         await DbInitializer.SeedAsync(context);
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Đã xảy ra lỗi trong quá trình khởi tạo dữ liệu CSDL.");
+        var logger =
+            services.GetRequiredService<ILogger<Program>>();
+
+        logger.LogError(
+            ex,
+            "�? x?y ra l?i trong qu� tr?nh kh?i t?o d? li?u CSDL."
+        );
     }
 }
 
-// Configure the HTTP request pipeline.
+// =====================================================
+// HTTP REQUEST PIPELINE
+// =====================================================
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
