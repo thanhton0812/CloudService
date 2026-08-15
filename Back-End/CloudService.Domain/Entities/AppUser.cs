@@ -10,11 +10,17 @@ namespace CloudService.Domain.Entities
         public string PasswordHash { get; set; } = string.Empty;
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+
         public int RoleId { get; set; }
         public virtual Role? Role { get; set; }
+
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiryTime { get; set; }
-        public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
-        public virtual ICollection<NewsArticle> NewsArticles { get; set; } = new List<NewsArticle>();
+
+        public virtual ICollection<AuditLog> AuditLogs { get; set; }
+            = new List<AuditLog>();
+
+        public virtual ICollection<NewsArticle> NewsArticles { get; set; }
+            = new List<NewsArticle>();
     }
 }
